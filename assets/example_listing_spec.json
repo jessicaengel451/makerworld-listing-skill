@@ -1,0 +1,136 @@
+{
+  "dir": "rinvoq-bottle-holder",
+  "stl": "rinvoq-square-49-holder-1.5x1.5.stl",
+  "title": "Gridfinity Holder for the Rinvoq Bottle",
+  "subtitle": "1.5 \u00d7 1.5 bin for the square bottle that will not fit a 1 \u00d7 1",
+  "cover_stats": [
+    [
+      "footprint",
+      "62.5 \u00d7 62.5 mm"
+    ],
+    [
+      "height",
+      "30.1 mm"
+    ],
+    [
+      "print time",
+      "about 1 h"
+    ]
+  ],
+  "shape": "square",
+  "pocket": 49.0,
+  "bottle": [
+    47.4,
+    47.2
+  ],
+  "fit_title": "Made for the square bottle",
+  "fit_sub": "The pocket is rounded up from the measured bottle so it drops in and lifts out.",
+  "fit_rows": [
+    [
+      "Pocket",
+      "49 \u00d7 49 mm",
+      "Square with 5 mm rounded corners, 20 mm deep plus the 3.75 mm lip."
+    ],
+    [
+      "Bottle measured",
+      "47.4 \u00d7 47.2 mm",
+      "Digital calipers across the bottle body."
+    ],
+    [
+      "Clearance",
+      "about 0.8 mm",
+      "Per side, so the bottle drops in and lifts back out easily."
+    ]
+  ],
+  "specs": [
+    [
+      "Footprint",
+      "62.5 \u00d7 62.5 mm (1.5 \u00d7 1.5 units)"
+    ],
+    [
+      "Height",
+      "30.1 mm with stacking lip"
+    ],
+    [
+      "Layer height",
+      "0.20 mm"
+    ],
+    [
+      "Walls / infill",
+      "2 walls, 15% infill"
+    ],
+    [
+      "Supports",
+      "None"
+    ],
+    [
+      "Printed on",
+      "Bambu Lab A1, PLA"
+    ],
+    [
+      "Time / filament",
+      "about 57 min / 28 g"
+    ]
+  ],
+  "photos": [
+    {
+      "src": "_private_source_photos/real_01_in_use.jpg",
+      "out": "real_01_in_use",
+      "redact": [
+        [
+          640,
+          1194,
+          870,
+          1224
+        ],
+        [
+          498,
+          1313,
+          880,
+          1425
+        ]
+      ]
+    },
+    {
+      "src": "_private_source_photos/real_02_empty.jpg",
+      "out": "real_02_empty",
+      "crop": [
+        0,
+        590,
+        1512,
+        1724
+      ]
+    },
+    {
+      "src": "_private_source_photos/real_03_underside.jpg",
+      "out": "real_03_underside"
+    }
+  ],
+  "cover_photo": "real_01_in_use",
+  "underside_photo": "real_03_underside",
+  "bottle_dims": {
+    "front": "_renders/front.png",
+    "side": "_renders/side.png",
+    "w": 47.4,
+    "d": 47.2,
+    "ppm": 10,
+    "cx": 500,
+    "arrow_z": 60,
+    "title": "Measured across the bottle body",
+    "sub": "The 49 mm pocket leaves about 0.8 mm on each side."
+  },
+  "renders": {
+    "in_holder": "_renders/hero_4x3.png",
+    "empty": "_renders/empty_4x3.png"
+  },
+  "title50": "Gridfinity Rinvoq Bottle Holder 1.5x1.5",
+  "summary": "A 1.5 \u00d7 1.5 Gridfinity holder for the square Rinvoq bottle. 49 mm square pocket, fits standard 42 mm baseplates, no supports.",
+  "tags": "gridfinity, pill bottle, rinvoq, medicine organizer, pill holder, square bottle, bathroom organizer, drawer organizer, half grid, 1.5x1.5",
+  "intro": "The Rinvoq bottle is a square bottle about 47 mm across, which is wider than a 1\u00d71 Gridfinity bin (41.5 mm). A 2\u00d72 bin would take nearly twice the drawer space it needs. This holder is 1.5 \u00d7 1.5 units (62.5 \u00d7 62.5 mm), the smallest size that leaves a solid wall around the bottle. It should also suit other square bottles about 47 mm across.",
+  "table": "| Holder | Pocket | Bottle |\n|---|---|---|\n| Square 49 | 49 \u00d7 49 mm, rounded corners | Rinvoq bottle, measured 47.4 \u00d7 47.2 mm |",
+  "details": "- Footprint: 62.5 \u00d7 62.5 mm (1.5 \u00d7 1.5 Gridfinity units)\n- Height: 30.1 mm, including the stacking lip\n- Pocket: about 20 mm deep, plus the 3.75 mm lip, with a chamfered mouth\n- Feet: nine half-size (21 mm) feet in a 3 \u00d7 3 pattern",
+  "what_changed": "a 1.5 \u00d7 1.5 footprint with nine half-size feet, a pocket sized for the Rinvoq bottle, and the height matched to 30.1 mm. The stacking lip and foot profiles follow the original.",
+  "print_text": "about 57 min and 28 g",
+  "threemf": "rinvoq-bottle-holder.3mf",
+  "photos_note": "- Only the RINVOQ name is left readable on the bottle. The NDC number, strength and fine print are blurred, and the bottle label is cropped out of the empty-holder photo.\n- The Blender renders use a generic stand-in bottle with only the name on it."
+}

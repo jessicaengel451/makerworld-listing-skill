@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MakerWorld upload helper</title>
+<style>
+  :root { --bg:#17171a; --card:#242429; --card2:#2e2e35; --ink:#ececf0; --mute:#a9a9b3; --acc:#60b0a8; --acc-ink:#082020; --line:#3a3a42; --warn:#e6b450; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+  header { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); padding:10px 16px 0; }
+  h1 { font-size:16px; margin:0 0 8px; font-weight:700; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+  .tab { background:var(--card); color:var(--mute); border:1px solid var(--line); border-bottom:none; border-radius:8px 8px 0 0; padding:7px 12px; cursor:pointer; font:inherit; }
+  .tab.on { background:var(--card2); color:var(--ink); border-color:var(--acc); }
+  nav { display:flex; gap:14px; padding:8px 0; overflow-x:auto; font-size:13px; }
+  nav a { color:var(--mute); text-decoration:none; white-space:nowrap; } nav a:hover { color:var(--acc); }
+  main { max-width:900px; margin:0 auto; padding:12px 16px 80px; }
+  section { background:var(--card); border-radius:14px; padding:14px 16px; margin:14px 0; }
+  section > h2 { margin:0 0 4px; font-size:17px; }
+  .step { color:var(--acc); font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  .hint { color:var(--mute); font-size:13px; margin:2px 0 8px; }
+  .row { display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-top:1px solid var(--line); }
+  .row:first-of-type { border-top:none; }
+  .row .k { flex:0 0 190px; color:var(--mute); font-size:13px; padding-top:6px; }
+  .row .v { flex:1; min-width:0; word-break:break-word; padding-top:4px; }
+  .row .v code { background:var(--card2); padding:2px 6px; border-radius:5px; font-size:13px; }
+  button.b { background:var(--card2); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; white-space:nowrap; }
+  button.b:hover { border-color:var(--acc); } button.b.ok { background:var(--acc); color:var(--acc-ink); border-color:var(--acc); }
+  a.b { color:var(--ink); display:inline-block; }
+  button.b.pri { background:var(--acc); color:var(--acc-ink); border-color:var(--acc); font-weight:600; }
+  input[type=text] { width:100%; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:7px 10px; font:inherit; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { background:var(--card2); border:1px solid var(--line); border-radius:999px; padding:4px 11px; cursor:pointer; font-size:13px; }
+  .chip:hover { border-color:var(--acc); } .chip.ok { background:var(--acc); color:var(--acc-ink); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:12px; }
+  .tile { background:var(--card2); border-radius:10px; padding:8px; }
+  .tile img { width:100%; display:block; border-radius:6px; cursor:grab; background:#000; }
+  .tile .n { font-size:12px; color:var(--mute); margin:6px 0 4px; word-break:break-all; }
+  .tile .btns { display:flex; gap:6px; flex-wrap:wrap; }
+  .covers { display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start; } .covers .tile { width:300px; } .covers .tile.p { width:225px; }
+  .badge { display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; background:var(--bg); color:var(--acc); margin-left:6px; }
+  .desc { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 14px; max-height:340px; overflow:auto; font-size:14px; }
+  .desc table { border-collapse:collapse; margin:8px 0; } .desc td, .desc th { border:1px solid var(--line); padding:4px 8px; } .desc h3 { margin:12px 0 4px; font-size:15px; }
+  .bar { display:flex; gap:8px; margin:8px 0; flex-wrap:wrap; }
+  .tick { margin-right:6px; accent-color:var(--acc); }
+  .done h2 { color:var(--mute); text-decoration:line-through; }
+  .note { color:var(--warn); font-size:13px; }
+  .remix { display:grid; grid-template-columns:1fr 1fr; gap:8px; } @media (max-width:640px){ .remix{ grid-template-columns:1fr; } .row{flex-wrap:wrap;} .row .k{flex-basis:100%;} }
+  .toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--acc); color:var(--acc-ink); padding:8px 16px; border-radius:999px; opacity:0; transition:opacity .2s; pointer-events:none; font-weight:600; }
+  .toast.on { opacity:1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MakerWorld upload helper</h1>
+  <div class="tabs" id="tabs"></div>
+  <nav><a href="#s-remix">Remix details</a><a href="#s-1">1 Upload</a><a href="#s-covers">2 Covers</a><a href="#s-real">Real photos</a><a href="#s-pics">Pictures</a><a href="#s-info">Name, tags, license</a><a href="#s-desc">Description</a></nav>
+</header>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+<script>
+const DATA = /*DATA*/null;
+const $ = (s, r=document) => r.querySelector(s);
+let cur = localStorage.getItem('mw_cur') || DATA[0].id;
+if (!DATA.find(d => d.id === cur)) cur = DATA[0].id;
+const store = JSON.parse(localStorage.getItem('mw_store') || '{}');
+const save = () => localStorage.setItem('mw_store', JSON.stringify(store));
+const remix = JSON.parse(localStorage.getItem('mw_remix') || '{}');
+
+function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),1400); }
+function flash(btn, label){ const o=btn.dataset.o||btn.textContent; btn.dataset.o=o; btn.textContent=label||'Copied'; btn.classList.add('ok'); setTimeout(()=>{btn.textContent=o; btn.classList.remove('ok');},1200); }
+async function copyText(text, btn){ try { await navigator.clipboard.writeText(text); } catch(e){ const t=document.createElement('textarea'); t.value=text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); } if(btn) flash(btn); toast('Copied'); }
+async function copyRich(html, text, btn){
+  try { await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]); if(btn) flash(btn); toast('Copied with formatting'); }
+  catch(e){ copyText(text, btn); }
+}
+async function copyImage(url, btn){
+  try {
+    const bmp = await createImageBitmap(await (await fetch(url)).blob());
+    const c = document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height; c.getContext('2d').drawImage(bmp,0,0);
+    const png = await new Promise(r => c.toBlob(r,'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({'image/png':png})]); if(btn) flash(btn); toast('Image copied, paste or drop it in');
+  } catch(e){ toast('Copy failed, use Download or drag it'); }
+}
+const ratio = (w,h) => { const r=w/h; return Math.abs(r-4/3)<.01?'4:3':Math.abs(r-3/4)<.01?'3:4':Math.abs(r-1)<.01?'1:1':(w+'×'+h); };
+const esc = s => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const inl = s => esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const fill = s => s.replace(/\{\{orig_title\}\}/g, remix.title||'ORIGINAL TITLE').replace(/\{\{orig_link\}\}/g, remix.link||'LINK TO ORIGINAL MODEL').replace(/\{\{orig_author\}\}/g, remix.author||'ORIGINAL AUTHOR');
+
+function descHtml(L){ return L.blocks.map(b => b.h ? '<h3>'+esc(b.h)+'</h3>' : b.p ? '<p>'+inl(fill(b.p)).replace(/\n/g,'<br>')+'</p>' : b.ul ? '<ul>'+b.ul.map(x=>'<li>'+inl(x)+'</li>').join('')+'</ul>' : '<table>'+b.table.map((r,i)=>'<tr>'+r.map(c=>(i?'<td>':'<th>')+inl(c)+(i?'</td>':'</th>')).join('')+'</tr>').join('')+'</table>').join(''); }
+function descText(L){ return L.blocks.map(b => b.h ? '\n'+b.h : b.p ? fill(b.p) : b.ul ? b.ul.map(x=>'• '+x.replace(/\*\*/g,'')).join('\n') : b.table.map(r=>r.join('  |  ')).join('\n')).join('\n\n').replace(/\n{3,}/g,'\n\n'); }
+
+function section(id, step, title, hint, inner, key){
+  const done = (store[cur]||{})[key||id];
+  return `<section id="s-${id}" class="${done?'done':''}"><div class="step">${step}</div><h2><input class="tick" type="checkbox" data-k="${key||id}" ${done?'checked':''} title="Mark done">${title}</h2>${hint?`<div class="hint">${hint}</div>`:''}${inner}</section>`;
+}
+function row(k, v, copy){ return `<div class="row"><div class="k">${k}</div><div class="v">${v}</div>${copy!==undefined?`<button class="b" data-copy="${esc(copy).replace(/"/g,'&quot;')}">Copy</button>`:''}</div>`; }
+function tile(L, f, extra=''){ const u=`${L.folder}/${f}`; return `<div class="tile ${extra}"><img src="${u}" draggable="true" data-u="${u}" data-f="${f}" alt="${f}"><div class="n">${f}<span class="badge"></span></div><div class="btns"><button class="b pri" data-img="${u}">Copy image</button><a class="b" style="text-decoration:none" href="${u}" download="${f}">Download</a></div></div>`; }
+
+function render(){
+  const L = DATA.find(d => d.id === cur);
+  $('#tabs').innerHTML = DATA.map(d => `<button class="tab ${d.id===cur?'on':''}" data-t="${d.id}">${d.label}</button>`).join('');
+  const abs = f => L.dir + '/' + f;
+  const m = [];
+  m.push(`<section id="s-remix"><div class="step">Before you start</div><h2>Remix details</h2><div class="hint">These fill the remix credit in the description. Saved in this browser.</div><div class="remix">
+    <input type="text" id="r-title" placeholder="Original model title" value="${esc(remix.title||'')}"><input type="text" id="r-author" placeholder="Original author" value="${esc(remix.author||'')}">
+    <input type="text" id="r-link" placeholder="Original model link" value="${esc(remix.link||'')}"><input type="text" id="r-lic" placeholder="Original license (for your notes)" value="${esc(remix.lic||'')}"></div>
+    <div class="note" id="r-note"></div></section>`);
+  const kb = n => n > 1e6 ? (n/1e6).toFixed(1)+' MB' : Math.round(n/1e3)+' KB';
+  const fr = (f) => `<button class="b pri" data-reveal="${esc(f.path)}">Show in Finder</button> <button class="b" data-copy="${esc(f.path)}">Copy path</button>`;
+  m.push(section('1','Step 1 · Upload','Bambu Studio file and raw files','Choose "Yes" for the Bambu Studio file question, then drag the 3MF from the Finder window into the box. Or in the file picker press Cmd+Shift+G and paste the path.',
+    L.ufiles.map((f,i) => `<div class="row"><div class="k">${i==0?'Bambu Studio file (.3mf)':i==1?'Raw model (optional)':'Raw model (optional)'}</div><div class="v"><code>${esc(f.name)}</code> <span class="hint">${kb(f.size)}</span></div><div class="bar" style="margin:0">${fr(f)}</div></div>`).join('') +
+    `<div class="row"><div class="k">Folder with every upload file</div><div class="v">Covers, photos, pictures, 3MF, STL</div><div class="bar" style="margin:0"><button class="b pri" data-reveal="${esc(L.ufolder)}">Open in Finder</button> <button class="b" data-copy="${esc(L.ufolder)}">Copy path</button></div></div>`));
+  m.push(section('covers','Step 2 · Model Information','Model covers','Web/App cover 4:3 is required. The 3:4 app cover is shown larger in the app. Drag the image onto the slot, or copy it and paste.',
+    `<div class="covers">${L.covers.map(f=>tile(L,f,f.startsWith('02')?'p':'')).join('')}</div>`, 'covers'));
+  m.push(section('real','Step 2 · Model Information',`Real life photos (${L.real.length} of 16, at least 3 views)`,'Photos of the printed model.', `<div class="grid">${L.real.map(f=>tile(L,f)).join('')}</div>`, 'real'));
+  m.push(section('pics','Step 2 · Model Information',`Model pictures (${L.pics.length} of 16)`,'Diagrams and renders, 4:3. Add them in this order.', `<div class="grid">${L.pics.map(f=>tile(L,f)).join('')}</div>`, 'pics'));
+  m.push(section('info','Step 2 · Model Information','Name, category, tags, license, visibility','',
+    row('Original / Remix / Share','Remix: pick the original model','') .replace('<button','<span') +
+    row('Laser &amp; Cut model?','No') +
+    row(`Model name <span class="badge" id="len">${L.title.length}/50</span>`, esc(L.title), L.title) +
+    row('Category','Type <code>Organizers</code> and pick Household › Organizers','Organizers') +
+    row('Tags (click one at a time)', `<div class="chips">${L.tags.map(t=>`<span class="chip" data-copy="${esc(t)}">${esc(t)}</span>`).join('')}</div><div class="bar"><button class="b" data-copy="${esc(L.tags.join('\n'))}">Copy all, one per line</button><button class="b" data-copy="${esc(L.tags.join(', '))}">Copy comma separated</button></div>`) +
+    row('License', 'Must match or be stricter than the original. The form showed No on adaptations, commercial uses and sharing; Bambu Handy only: No.') +
+    row('Visibility','Public (or Private while you check)') + row('Community Post','Off')));
+  m.push(section('desc','Step 2 · Model Information','Description','Paste into the rich text editor. "Copy with formatting" keeps the headings, lists and table.',
+    `<div class="bar"><button class="b pri" id="cp-rich">Copy with formatting</button><button class="b" id="cp-plain">Copy plain text</button></div><div class="desc" id="desc">${descHtml(L)}</div>`));
+  m.push(`<section><div class="step">Step 3</div><h2>Print profile</h2><div class="hint">Filled in from the 3MF. Check it shows one holder, A1, 0.20 mm Standard, PLA.</div></section>`);
+  $('#main').innerHTML = m.join('');
+  document.querySelectorAll('.tile img').forEach(img => { const set=()=>{ img.parentElement.querySelector('.badge').textContent = ratio(img.naturalWidth,img.naturalHeight)+' · '+img.naturalWidth+'×'+img.naturalHeight; }; img.complete ? set() : img.onload=set;
+    img.addEventListener('dragstart', e => { const f=img.dataset.f; e.dataTransfer.setData('DownloadURL', 'image/jpeg:'+f+':'+new URL(img.dataset.u, location.href).href); }); });
+  const upd = () => { const n=$('#r-note'); n.textContent = (!remix.link||!remix.author||!remix.title) ? 'Fill these in before you paste the description, or the credit will still say ORIGINAL TITLE / LINK / AUTHOR.' : ''; };
+  [['title','r-title'],['author','r-author'],['link','r-link'],['lic','r-lic']].forEach(([k,id]) => $('#'+id).addEventListener('input', e => { remix[k]=e.target.value.trim(); localStorage.setItem('mw_remix', JSON.stringify(remix)); $('#desc').innerHTML = descHtml(L); upd(); }));
+  upd();
+  $('#cp-rich').onclick = e => copyRich(descHtml(L), descText(L), e.target);
+  $('#cp-plain').onclick = e => copyText(descText(L), e.target);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-t]'); if (t) { cur=t.dataset.t; localStorage.setItem('mw_cur',cur); render(); return; }
+  const c = e.target.closest('[data-copy]'); if (c) { copyText(c.dataset.copy, c.classList.contains('chip')?null:c); if (c.classList.contains('chip')) { c.classList.add('ok'); setTimeout(()=>c.classList.remove('ok'),900); } return; }
+  const i = e.target.closest('[data-img]'); if (i) { copyImage(i.dataset.img, i); return; }
+  const r = e.target.closest('[data-reveal]'); if (r) { fetch('/api/reveal', {method:'POST', headers:{'Content-Type':'application/json','X-Helper':'1'}, body:JSON.stringify({path:r.dataset.reveal})})
+    .then(x => { if (!x.ok) throw 0; flash(r, 'Opened'); toast('Opened in Finder'); }).catch(() => toast('Start the helper with start_helper.sh to use Finder')); }
+});
+document.addEventListener('change', e => { const k=e.target.dataset && e.target.dataset.k; if(!k) return; (store[cur]=store[cur]||{})[k]=e.target.checked; save(); e.target.closest('section').classList.toggle('done', e.target.checked); });
+render();
+</script>
+</body>
+</html>
