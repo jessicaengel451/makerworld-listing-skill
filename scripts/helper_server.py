@@ -1,13 +1,13 @@
 """Local server for the upload helper: serves upload-helper/ and can reveal upload files in Finder.
 
 Usage: python helper_server.py [port]      (binds to 127.0.0.1 only)
-POST /api/reveal {"path": "/abs/path"}  -> `open -R` (file) or `open` (folder), ONLY for paths inside upload-helper/files.
+POST /api/reveal {"path": "/abs/path"} or {"paths": [...]}  -> `open -R` (files, all selected in one Finder window) or `open` (folder), ONLY for paths inside upload-helper/files.
 Guards: localhost Host/Origin only and a custom header, so other websites cannot trigger it.
 """
 import json, os, subprocess, sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-ROOT = os.environ.get("MAKERWORLD_HELPER_DIR") or os.path.join(os.getcwd(), "upload-helper")   # run from the project root
+ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "upload-helper")
 FILES = os.path.realpath(os.path.join(ROOT, "files"))
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 OK_HOSTS = {f"localhost:{PORT}", f"127.0.0.1:{PORT}"}
@@ -26,11 +26,16 @@ class H(SimpleHTTPRequestHandler):
         if self.path != "/api/reveal" or self.headers.get("Host") not in OK_HOSTS or self.headers.get("X-Helper") != "1" \
            or (origin and origin.replace("http://", "") not in OK_HOSTS):
             return self._json(403, {"error": "forbidden"})
-        try: p = os.path.realpath(json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))["path"])
+        try:
+            body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+            raw = body["paths"] if "paths" in body else [body["path"]]
+            ps = [os.path.realpath(x) for x in raw]
+            assert isinstance(raw, list) and 0 < len(ps) <= 64
         except Exception: return self._json(400, {"error": "bad request"})
-        if not (p == FILES or p.startswith(FILES + os.sep)) or not os.path.exists(p):
+        if not all((p == FILES or p.startswith(FILES + os.sep)) and os.path.exists(p) for p in ps):
             return self._json(404, {"error": "not an upload file"})
-        subprocess.run(["open", "-R", p] if os.path.isfile(p) else ["open", p], check=False)
+        if len(ps) == 1 and os.path.isdir(ps[0]): subprocess.run(["open", ps[0]], check=False)
+        else: subprocess.run(["open", "-R"] + ps, check=False)   # several paths -> one Finder window with all selected
         self._json(200, {"ok": True})
 
 

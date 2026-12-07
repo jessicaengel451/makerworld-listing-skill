@@ -96,7 +96,8 @@ function section(id, step, title, hint, inner, key){
   return `<section id="s-${id}" class="${done?'done':''}"><div class="step">${step}</div><h2><input class="tick" type="checkbox" data-k="${key||id}" ${done?'checked':''} title="Mark done">${title}</h2>${hint?`<div class="hint">${hint}</div>`:''}${inner}</section>`;
 }
 function row(k, v, copy){ return `<div class="row"><div class="k">${k}</div><div class="v">${v}</div>${copy!==undefined?`<button class="b" data-copy="${esc(copy).replace(/"/g,'&quot;')}">Copy</button>`:''}</div>`; }
-function tile(L, f, extra=''){ const u=`${L.folder}/${f}`; return `<div class="tile ${extra}"><img src="${u}" draggable="true" data-u="${u}" data-f="${f}" alt="${f}"><div class="n">${f}<span class="badge"></span></div><div class="btns"><button class="b pri" data-img="${u}">Copy image</button><a class="b" style="text-decoration:none" href="${u}" download="${f}">Download</a></div></div>`; }
+function tile(L, f, extra=''){ const u=`${L.folder}/${f}`; const num=f.slice(0,2); return `<div class="tile ${extra}"><img src="${u}" alt="${f}"><div class="n"><b>${num}</b> ${f.slice(3)}<span class="badge"></span></div><div class="btns"><button class="b pri" data-reveal="${esc(L.ufolder+'/'+f)}">Show in Finder</button></div></div>`; }
+function revealBar(L, files, label){ return `<div class="bar"><button class="b pri" data-reveal-many="${esc(JSON.stringify(files.map(f=>L.ufolder+'/'+f)))}">Show these ${files.length} in Finder, selected</button><span class="hint">${label}</span></div>`; }
 
 function render(){
   const L = DATA.find(d => d.id === cur);
@@ -112,10 +113,10 @@ function render(){
   m.push(section('1','Step 1 · Upload','Bambu Studio file and raw files','Choose "Yes" for the Bambu Studio file question, then drag the 3MF from the Finder window into the box. Or in the file picker press Cmd+Shift+G and paste the path.',
     L.ufiles.map((f,i) => `<div class="row"><div class="k">${i==0?'Bambu Studio file (.3mf)':i==1?'Raw model (optional)':'Raw model (optional)'}</div><div class="v"><code>${esc(f.name)}</code> <span class="hint">${kb(f.size)}</span></div><div class="bar" style="margin:0">${fr(f)}</div></div>`).join('') +
     `<div class="row"><div class="k">Folder with every upload file</div><div class="v">Covers, photos, pictures, 3MF, STL</div><div class="bar" style="margin:0"><button class="b pri" data-reveal="${esc(L.ufolder)}">Open in Finder</button> <button class="b" data-copy="${esc(L.ufolder)}">Copy path</button></div></div>`));
-  m.push(section('covers','Step 2 · Model Information','Model covers','Web/App cover 4:3 is required. The 3:4 app cover is shown larger in the app. Drag the image onto the slot, or copy it and paste.',
-    `<div class="covers">${L.covers.map(f=>tile(L,f,f.startsWith('02')?'p':'')).join('')}</div>`, 'covers'));
-  m.push(section('real','Step 2 · Model Information',`Real life photos (${L.real.length} of 16, at least 3 views)`,'Photos of the printed model.', `<div class="grid">${L.real.map(f=>tile(L,f)).join('')}</div>`, 'real'));
-  m.push(section('pics','Step 2 · Model Information',`Model pictures (${L.pics.length} of 16)`,'Diagrams and renders, 4:3. Add them in this order.', `<div class="grid">${L.pics.map(f=>tile(L,f)).join('')}</div>`, 'pics'));
+  m.push(section('covers','Step 2 · Model Information','Model covers','Web/App cover 4:3 is required. The 3:4 app cover is shown larger in the app. Drag the file from the Finder window onto the slot (the file name number is the order).',
+    revealBar(L, L.covers, 'Opens Finder with both covers selected. Drag them into the cover slots.') + `<div class="covers">${L.covers.map(f=>tile(L,f,f.startsWith('02')?'p':'')).join('')}</div>`, 'covers'));
+  m.push(section('real','Step 2 · Model Information',`Real life photos (${L.real.length} of 16, at least 3 views)`,'Photos of the printed model.', revealBar(L, L.real, 'Opens Finder with these selected. Drag them all into the box at once; the numbers in the file names are the order.') + `<div class="grid">${L.real.map(f=>tile(L,f)).join('')}</div>`, 'real'));
+  m.push(section('pics','Step 2 · Model Information',`Model pictures (${L.pics.length} of 16)`,'Diagrams and renders, 4:3. Add them in this order.', revealBar(L, L.pics, 'Opens Finder with these selected. Drag them all into the box at once; the numbers in the file names are the order.') + `<div class="grid">${L.pics.map(f=>tile(L,f)).join('')}</div>`, 'pics'));
   m.push(section('info','Step 2 · Model Information','Name, category, tags, license, visibility','',
     row('Original / Remix / Share','Remix: pick the original model','') .replace('<button','<span') +
     row('Laser &amp; Cut model?','No') +
@@ -129,7 +130,7 @@ function render(){
   m.push(`<section><div class="step">Step 3</div><h2>Print profile</h2><div class="hint">Filled in from the 3MF. Check it shows one holder, A1, 0.20 mm Standard, PLA.</div></section>`);
   $('#main').innerHTML = m.join('');
   document.querySelectorAll('.tile img').forEach(img => { const set=()=>{ img.parentElement.querySelector('.badge').textContent = ratio(img.naturalWidth,img.naturalHeight)+' · '+img.naturalWidth+'×'+img.naturalHeight; }; img.complete ? set() : img.onload=set;
-    img.addEventListener('dragstart', e => { const f=img.dataset.f; e.dataTransfer.setData('DownloadURL', 'image/jpeg:'+f+':'+new URL(img.dataset.u, location.href).href); }); });
+  });
   const upd = () => { const n=$('#r-note'); n.textContent = (!remix.link||!remix.author||!remix.title) ? 'Fill these in before you paste the description, or the credit will still say ORIGINAL TITLE / LINK / AUTHOR.' : ''; };
   [['title','r-title'],['author','r-author'],['link','r-link'],['lic','r-lic']].forEach(([k,id]) => $('#'+id).addEventListener('input', e => { remix[k]=e.target.value.trim(); localStorage.setItem('mw_remix', JSON.stringify(remix)); $('#desc').innerHTML = descHtml(L); upd(); }));
   upd();
@@ -139,7 +140,8 @@ function render(){
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-t]'); if (t) { cur=t.dataset.t; localStorage.setItem('mw_cur',cur); render(); return; }
   const c = e.target.closest('[data-copy]'); if (c) { copyText(c.dataset.copy, c.classList.contains('chip')?null:c); if (c.classList.contains('chip')) { c.classList.add('ok'); setTimeout(()=>c.classList.remove('ok'),900); } return; }
-  const i = e.target.closest('[data-img]'); if (i) { copyImage(i.dataset.img, i); return; }
+  const rm = e.target.closest('[data-reveal-many]'); if (rm) { fetch('/api/reveal', {method:'POST', headers:{'Content-Type':'application/json','X-Helper':'1'}, body:JSON.stringify({paths:JSON.parse(rm.dataset.revealMany)})})
+    .then(x => { if (!x.ok) throw 0; flash(rm, 'Opened'); toast('Opened in Finder'); }).catch(() => toast('Start the helper with start_helper.sh to use Finder')); return; }
   const r = e.target.closest('[data-reveal]'); if (r) { fetch('/api/reveal', {method:'POST', headers:{'Content-Type':'application/json','X-Helper':'1'}, body:JSON.stringify({path:r.dataset.reveal})})
     .then(x => { if (!x.ok) throw 0; flash(r, 'Opened'); toast('Opened in Finder'); }).catch(() => toast('Start the helper with start_helper.sh to use Finder')); }
 });
