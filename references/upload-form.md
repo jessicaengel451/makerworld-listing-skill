@@ -8,7 +8,7 @@ image set can be prepared to match. The user clicks through the form; Claude pre
 - Bambu Studio File (Print Profile): drag a 3MF. "Only 3mf files produced by Bambu Studio are supported."
   -> Upload the file exported by Bambu Studio itself (`slice_3mf.sh` re-saves a hand-built 3MF through the Bambu Studio CLI). Needs Bambu Studio 02.09+ on macOS, older CLI crashes.
 - Raw Model Files (optional). Supported formats shown on the page: 3ds, amf, dwg, dxf, f3d, factory, fcstd, iges, ipt, obj, ply, rsdoc, scad, shape, shapr, skp, sldasm, sldprt, slvs, step, stl, stp, studio3, zip, 3mf, stpz.
-  - A `.py` script is NOT accepted: put it in a `.zip`. A STEP file would improve cloud slicing, but these models are meshes, so only STL is offered.
+  - A `.py` script is NOT accepted, not even inside a `.zip` (the user tried it). Do not offer the generator script as an upload; share it elsewhere (e.g. GitHub) if wanted. A STEP file would improve cloud slicing, but these models are meshes, so only STL is offered.
   - "Check off the open source" lets people download raw models; the page says uploading the original (e.g. STEP) separately improves cloud slicing.
 
 ## Step 2: Model Information

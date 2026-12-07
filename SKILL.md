@@ -17,7 +17,7 @@ Read `references/upload-form.md` first. It lists every field of the three-step u
 - **Sizes.** Covers: 4:3 (2000x1500, required) and 3:4 (1500x2000). There is no 1:1 slot. Other pictures 4:3. Title <= 50 characters (the listing script asserts it). At least 3 real-life photos of the print, different views.
 - **Remixes.** If the model is based on someone's model, the form has a Remix radio that needs the original's link. Ask the user for the link, author and license; don't invent them. Leave visible placeholders until they supply them.
 - **Never upload or publish anything yourself.** Uploading, accepting terms, and choosing license/visibility are the user's actions in the browser. You can prepare, explain, and fill in text for them to paste.
-- **Raw files must be a supported format.** `.py` is not accepted: zip the script. `make_helper.py` asserts every upload file is on the supported list (stl, 3mf, zip, step, ...).
+- **Raw files must be a supported format.** `.py` generator scripts are rejected by the upload form, even inside a `.zip` (the user tried both). Upload only the STL and the Bambu 3MF; keep `make_holder.py` out of the upload set (publish it on GitHub if the user wants to share it). `make_helper.py` asserts every upload file is on the supported list (stl, 3mf, step, ...).
 
 ## Workflow
 
@@ -32,7 +32,6 @@ Work in a project folder per listing (e.g. `<name>-holder/`) and run scripts fro
 7. **Generate.** From the project root:
    - `python scripts/images.py <spec> [--alt]` -> `makerworld/` (or `alt.out_dir`): covers, real photos, fit/specs/"what does 1.5x1.5 mean" pictures, optional dimensions picture, renders; wipes old jpgs first, then renumbers.
    - `python scripts/listing_md.py <spec> [--alt]` -> `listing.md` in the order of the form (title, category, tags, license, description, files, images).
-   - Zip the script: `zip make_holder_script.zip make_holder.py`.
    - `python scripts/make_helper.py a/listing_spec.json b/listing_spec.json b/listing_spec.json:alt` -> `upload-helper/index.html` and copies of only the upload files under `upload-helper/files/<id>/`.
    - `bash scripts/start_helper.sh` serves it on `http://localhost:8765/` (127.0.0.1 only; `/api/reveal` opens Finder and is restricted to `upload-helper/files`).
 8. **Review with the user.** Look at every generated image yourself first (cover crops, text overflow, blur boxes). Then tell the user the Remix fields they still need to fill, and point them to the helper page: each text field has a Copy button, and every file or image group has a Show in Finder button that opens Finder with those files selected, so the user drags them from Finder into the form; the two-digit prefix in each file name is the order to add them. They click through the actual form.

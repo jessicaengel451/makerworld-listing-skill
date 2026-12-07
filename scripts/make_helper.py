@@ -4,11 +4,11 @@ Usage: python make_helper.py spec1.json spec2.json [spec2.json:alt ...]
 Writes upload-helper/index.html and upload-helper/files/<id>/ (copies of ONLY the files meant for upload,
 so the private source photos are never served). Serve with start_helper.sh (localhost only).
 """
-import json, os, re, shutil, sys, zipfile
+import json, os, re, shutil, sys
 
 # Raw Model Files formats accepted by the MakerWorld upload form (as shown on the page).
+# NOTE: a .py generator script is rejected even inside a .zip (tested by the user), so only the STL and 3MF are uploaded.
 SUPPORTED = set("3ds amf dwg dxf f3d factory fcstd iges ipt obj ply rsdoc scad shape shapr skp sldasm sldprt slvs step stl stp studio3 zip 3mf stpz".split())
-SCRIPT_ZIP = "make_holder_script.zip"
 
 OUT = os.environ.get("MAKERWORLD_HELPER_DIR") or os.path.join(os.getcwd(), "upload-helper")   # run from the project root
 
@@ -28,7 +28,7 @@ def blocks(spec):
           {"h": "How the half-size feet work"},
           {"p": "A 1.5-unit bin cannot use normal 42 mm feet, because the half unit would land on a baseplate ridge. Nine 21 mm feet drop into any standard Gridfinity baseplate instead, so the holder sits on a half-cell offset. Two holders side by side take exactly three cells. A single holder leaves a half-cell strip next to it."},
           {"h": "Printing"}, {"ul": ["Layer height: 0.20 mm", "Walls: 2", "Infill: 15%", "Supports: none", "Material: PLA", "Orientation: as loaded, feet down", "Sliced for a Bambu Lab A1 with the 0.4 mm nozzle: " + spec["print_text"]]},
-          {"h": "Need a different size?"}, {"p": "The parametric Python script is included in make_holder_script.zip (MakerWorld does not accept .py files directly). Change the pocket size at the top and re-run it to generate a new STL."},
+          {"h": "Need a different size?"}, {"p": "Ask in the comments with the size you need and I will make one."},
           {"h": "Remix credit"},
           {"p": "Remix of {{orig_title}} ({{orig_link}}) by {{orig_author}}. What changed: " + spec["what_changed"] + " Gridfinity is by Zack Freedman."}]
     return b
@@ -45,8 +45,7 @@ def build(specs):
         for f in os.listdir(dst): os.remove(os.path.join(dst, f))
         jpgs = sorted(f for f in os.listdir(src) if f.endswith(".jpg"))
         for f in jpgs: shutil.copy(os.path.join(src, f), dst)
-        with zipfile.ZipFile(os.path.join(D, SCRIPT_ZIP), "w", zipfile.ZIP_DEFLATED) as z: z.write(os.path.join(D, "make_holder.py"), "make_holder.py")
-        files = [spec["threemf"], spec["stl"], SCRIPT_ZIP]
+        files = [spec["threemf"], spec["stl"]]
         bad = [f for f in files if f.rsplit(".", 1)[-1].lower() not in SUPPORTED]
         assert not bad, "not a supported upload format: %s" % bad
         for f in files: shutil.copy(os.path.join(D, f), dst)

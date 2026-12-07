@@ -23,7 +23,7 @@ Follows the upload form step by step. Image folder: `{out_dir}/`.
 
 - "Do you have a Bambu Studio file (.3mf)?": **Yes** (earns extra points)
 - Bambu Studio File (Print Profile): `{spec['threemf']}` (a genuine Bambu Studio export, already sliced, which the form requires)
-- Raw Model Files (optional): `{spec['stl']}` and `make_holder_script.zip` (the form does not accept `.py`, but `.zip` is supported). Tick "open source" if you want people to be able to download them.
+- Raw Model Files (optional): `{spec['stl']}`. Do not upload the Python script: the form rejects `.py` even inside a `.zip`. Tick "open source" if you want people to be able to download the STL.
   - Supported formats: 3ds, amf, dwg, dxf, f3d, factory, fcstd, iges, ipt, obj, ply, rsdoc, scad, shape, shapr, skp, sldasm, sldprt, slvs, step, stl, stp, studio3, zip, 3mf, stpz
 
 ## Step 2: Model Information
@@ -86,7 +86,7 @@ A 1.5-unit bin cannot use normal 42 mm feet, because the half unit would land on
 
 **Need a different size?**
 
-The parametric Python script is included in `make_holder_script.zip` (the upload form does not accept `.py` files directly). Change the pocket size at the top and re-run it to generate a new STL.
+Ask in the comments with the size you need and I will make one.
 
 **Remix credit**
 
