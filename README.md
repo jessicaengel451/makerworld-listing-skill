@@ -11,7 +11,7 @@ A Claude Code skill (plus plain Python scripts) that prepares a complete [MakerW
 Nothing is uploaded for you; you click through the real form.
 
 ## Example
-`docs/example.html` is a static example of the helper page (what it looks like and how to use it). Download the repo and open it in a browser, or serve the `docs/` folder. Placeholder tiles stand in for real photos.
+Live example of the helper page (what it looks like and how to use it): https://jessicaengel451.github.io/makerworld-listing-skill/ . The source is `docs/index.html`. Placeholder tiles stand in for real photos.
 
 ## Use as a Claude Code skill
 Copy this folder to `~/.claude/skills/makerworld-listing/`. See `SKILL.md` for the workflow and `references/upload-form.md` for the form rules.
